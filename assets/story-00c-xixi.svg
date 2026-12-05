@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" width="800" height="450" font-family="PingFang TC, Noto Sans TC, Helvetica, Arial, sans-serif">
+<title>序幕：西西的心事</title>
+<rect width="800" height="450" fill="#f7f7f4"/>
+<text x="40" y="52" font-size="26" font-weight="700" fill="#1f2933">序幕：西西的心事</text>
+<path d="M180 330 v-50 l40 -34 l40 34 v50 z" fill="#ffffff" stroke="#1f2933" stroke-width="3"/><text x="220" y="356" font-size="18" fill="#1f2933" text-anchor="middle">西西家</text><g><circle cx="330" cy="270.0" r="22.0" fill="#1f2933"/><rect x="302.0" y="296.0" width="56.0" height="64.0" rx="14.0" fill="#1f2933"/><circle cx="322.0" cy="268.0" r="4.0" fill="#ffffff"/><circle cx="338.0" cy="268.0" r="4.0" fill="#ffffff"/><text x="330" y="388.0" font-size="20.0" fill="#1f2933" text-anchor="middle">西西</text></g><path d="M420 241.2 C399.2 226.8,408.8 210.8,420 222.0 C431.2 210.8,440.8 226.8,420 241.2 z" fill="#f59e0b"/><text x="560" y="210" font-size="22" fill="#1f2933" text-anchor="middle">誰經過？</text><text x="560" y="250" font-size="22" fill="#1f2933" text-anchor="middle">手上拿著什麼？</text><text x="560" y="320" font-size="22" fill="#2563eb" text-anchor="middle" font-weight="700">不計多項式時間的代價</text>
+
+</svg>

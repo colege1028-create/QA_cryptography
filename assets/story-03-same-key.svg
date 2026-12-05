@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" width="800" height="450" font-family="PingFang TC, Noto Sans TC, Helvetica, Arial, sans-serif">
+<title>第 3 題：見面一次就夠</title>
+<rect width="800" height="450" fill="#f7f7f4"/>
+<text x="40" y="52" font-size="26" font-weight="700" fill="#1f2933">第 3 題：見面一次就夠</text>
+<g><circle cx="220" cy="260.0" r="22.0" fill="#2563eb"/><rect x="192.0" y="286.0" width="56.0" height="64.0" rx="14.0" fill="#2563eb"/><text x="220" y="378.0" font-size="20.0" fill="#1f2933" text-anchor="middle">東東</text></g><g><circle cx="580" cy="260.0" r="22.0" fill="#f59e0b"/><rect x="552.0" y="286.0" width="56.0" height="64.0" rx="14.0" fill="#f59e0b"/><text x="580" y="378.0" font-size="20.0" fill="#1f2933" text-anchor="middle">東東醬</text></g><circle cx="300" cy="200" r="12.0" fill="none" stroke="#2563eb" stroke-width="5.0"/><path d="M312.0 200 h40.0 M340.0 200 v12.0 M350.0 200 v9.0" stroke="#2563eb" stroke-width="5.0" fill="none"/><circle cx="450" cy="200" r="12.0" fill="none" stroke="#2563eb" stroke-width="5.0"/><path d="M462.0 200 h40.0 M490.0 200 v12.0 M500.0 200 v9.0" stroke="#2563eb" stroke-width="5.0" fill="none"/><text x="400" y="140" font-size="24" fill="#2563eb" text-anchor="middle" font-weight="700">同一套暗號規則</text><text x="400" y="390" font-size="20" fill="#616e7c" text-anchor="middle">之後寫信、讀信都用它</text>
+
+</svg>

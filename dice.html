@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>擲骰子</title>
+<style>
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; }
+body { background: #f7f7f4; color: #1f2933; font-family: system-ui, -apple-system, "PingFang TC", "Noto Sans TC", sans-serif; display: flex; align-items: center; justify-content: center; padding: 24px; }
+#board { display: flex; flex-wrap: wrap; gap: 20px; justify-content: center; align-items: center; max-width: 720px; }
+.die { width: 140px; height: 140px; border: 5px solid #1f2933; border-radius: 26px; background: #fff; font: inherit; font-size: 72px; font-weight: 700; color: #1f2933; cursor: pointer; box-shadow: 0 6px 10px rgba(31, 41, 51, .15); }
+.die:focus-visible { outline: 4px solid #2563eb; outline-offset: 4px; }
+.die.pop { animation: pop .12s ease-out; }
+@keyframes pop { from { transform: scale(.9); } to { transform: scale(1); } }
+.tool { width: 48px; height: 48px; border-radius: 50%; border: 2px dashed #9aa5b1; background: transparent; color: #616e7c; font-size: 28px; cursor: pointer; }
+.tool[hidden] { display: none; }
+#all { width: auto; padding: 0 20px; border-radius: 24px; font-size: 20px; }
+</style>
+</head>
+<body>
+<div id="board">
+  <button class="tool" id="remove" type="button" aria-label="減少骰子">−</button>
+  <button class="tool" id="add" type="button" aria-label="新增骰子">+</button>
+  <button class="tool" id="all" type="button">全部擲</button>
+</div>
+<script>
+(() => {
+  "use strict";
+  const MAX = 9;
+  const board = document.getElementById("board");
+  const addBtn = document.getElementById("add");
+  const removeBtn = document.getElementById("remove");
+  const allBtn = document.getElementById("all");
+
+  // crypto.getRandomValues 加拒絕取樣，1–6 機率相同
+  function roll() {
+    const buf = new Uint8Array(1);
+    do { crypto.getRandomValues(buf); } while (buf[0] >= 252);
+    return (buf[0] % 6) + 1;
+  }
+
+  function dice() { return board.querySelectorAll(".die"); }
+
+  function update() {
+    const n = dice().length;
+    addBtn.hidden = n >= MAX;
+    removeBtn.hidden = n <= 1;
+    allBtn.hidden = n <= 1;
+  }
+
+  function rollDie(d) {
+    const v = roll();
+    d.textContent = v;
+    d.setAttribute("aria-label", `${v} 點`);
+    d.classList.remove("pop"); void d.offsetWidth; d.classList.add("pop");
+  }
+
+  function rollAll() { dice().forEach(rollDie); }
+
+  function addDie() {
+    if (dice().length >= MAX) return;
+    const d = document.createElement("button");
+    d.type = "button";
+    d.className = "die";
+    d.textContent = "";
+    d.setAttribute("aria-label", "骰子，點一下擲");
+    d.addEventListener("click", () => rollDie(d));
+    board.insertBefore(d, removeBtn);
+    update();
+  }
+
+  addBtn.addEventListener("click", addDie);
+  allBtn.addEventListener("click", rollAll);
+  document.addEventListener("keydown", e => {
+    if (e.key === " " && !e.altKey && !e.ctrlKey && !e.metaKey) { e.preventDefault(); rollAll(); }
+  });
+  removeBtn.addEventListener("click", () => {
+    const all = dice();
+    if (all.length > 1) all[all.length - 1].remove();
+    update();
+  });
+  addDie();
+})();
+</script>
+</body>
+</html>

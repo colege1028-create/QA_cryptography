@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" width="800" height="450" font-family="PingFang TC, Noto Sans TC, Helvetica, Arial, sans-serif">
+<title>比特幣 2026/12/3 下跌示意</title>
+<rect width="800" height="450" fill="#f7f7f4"/>
+
+<text x="40" y="60" font-size="28" font-weight="700" fill="#1f2933">比特幣價格（示意）</text>
+<line x1="60" y1="360" x2="760" y2="360" stroke="#cbd2d9" stroke-width="2"/>
+<path d="M60 170 L160 160 L260 175 L360 150 L460 165 L560 160 L600 175 L640 205 L680 225 L740 230" fill="none" stroke="#1f2933" stroke-width="5" stroke-linejoin="round"/>
+<path d="M560 160 L600 175 L640 205 L680 225 L740 230" fill="none" stroke="#2563eb" stroke-width="6" stroke-linejoin="round"/>
+<text x="600" y="290" font-size="30" font-weight="700" fill="#2563eb">約 −12%</text>
+<text x="560" y="400" font-size="20" fill="#616e7c">2026/12/3</text>
+
+</svg>

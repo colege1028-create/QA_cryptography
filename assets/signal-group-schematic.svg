@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" width="800" height="450" font-family="PingFang TC, Noto Sans TC, Helvetica, Arial, sans-serif">
+<title>Signal 群組示意</title>
+<rect width="800" height="450" fill="#f7f7f4"/>
+
+<text x="40" y="60" font-size="28" font-weight="700" fill="#1f2933">加密群組成員（示意）</text>
+<rect x="40" y="90" width="360" height="330" rx="12" fill="#ffffff" stroke="#cbd2d9" stroke-width="2"/>
+<circle cx="80" cy="130" r="18" fill="#cbd2d9"/><text x="115" y="138" font-size="22" fill="#1f2933">國安顧問</text><circle cx="80" cy="182" r="18" fill="#cbd2d9"/><text x="115" y="190" font-size="22" fill="#1f2933">國防部長</text><circle cx="80" cy="234" r="18" fill="#cbd2d9"/><text x="115" y="242" font-size="22" fill="#1f2933">副總統</text><circle cx="80" cy="286" r="18" fill="#cbd2d9"/><text x="115" y="294" font-size="22" fill="#1f2933">國務卿</text><circle cx="80" cy="338" r="18" fill="#cbd2d9"/><text x="115" y="346" font-size="22" fill="#1f2933">……</text>
+<rect x="440" y="180" width="320" height="120" rx="12" fill="#ffffff" stroke="#2563eb" stroke-width="4"/>
+<circle cx="490" cy="240" r="22" fill="#2563eb"/>
+<text x="530" y="233" font-size="24" font-weight="700" fill="#1f2933">雜誌總編輯</text>
+<text x="530" y="265" font-size="20" fill="#616e7c">也在群組裡</text>
+
+</svg>

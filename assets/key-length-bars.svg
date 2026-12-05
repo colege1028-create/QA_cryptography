@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" width="800" height="450" font-family="PingFang TC, Noto Sans TC, Helvetica, Arial, sans-serif">
+<title>AES-128 與 RSA-3072 的 key 長度比較</title>
+<rect width="800" height="450" fill="#f7f7f4"/>
+
+<text x="40" y="60" font-size="28" font-weight="700" fill="#1f2933">同樣的安全強度，key 要多長？</text>
+<text x="40" y="150" font-size="24" fill="#1f2933">AES-128</text>
+<rect x="200" y="125" width="22.5" height="36" rx="4" fill="#2563eb"/>
+<text x="234.5" y="152" font-size="22" fill="#616e7c">128 bit</text>
+<text x="40" y="250" font-size="24" fill="#1f2933">RSA-3072</text>
+<rect x="200" y="225" width="540" height="36" rx="4" fill="#1f2933"/>
+<text x="200" y="300" font-size="22" fill="#616e7c">3072 bit，長度是 AES 的 24 倍</text>
+<text x="40" y="400" font-size="20" fill="#616e7c">RSA 有 GNFS 這條捷徑，只能靠更長的 key 補回來</text>
+
+</svg>

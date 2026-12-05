@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" width="800" height="450" font-family="PingFang TC, Noto Sans TC, Helvetica, Arial, sans-serif">
+<title>第 15 題：東東約會邀請結果</title>
+<rect width="800" height="450" fill="#f7f7f4"/>
+<text x="40" y="52" font-size="26" font-weight="700" fill="#1f2933">第 15 題：東東約會邀請結果</text>
+<g><circle cx="250" cy="230.0" r="22.0" fill="#2563eb"/><rect x="222.0" y="256.0" width="56.0" height="64.0" rx="14.0" fill="#2563eb"/><text x="250" y="348.0" font-size="20.0" fill="#1f2933" text-anchor="middle">東東</text></g><path d="M400 209.6 C363.6 184.4,380.4 156.4,400 176.0 C419.6 156.4,436.4 184.4,400 209.6 z" fill="#f59e0b"/><g><circle cx="550" cy="230.0" r="22.0" fill="#f59e0b"/><rect x="522.0" y="256.0" width="56.0" height="64.0" rx="14.0" fill="#f59e0b"/><text x="550" y="348.0" font-size="20.0" fill="#1f2933" text-anchor="middle">東東醬</text></g><rect x="250" y="391" width="34" height="32" rx="6" fill="#1f2933"/><text x="267" y="415" font-size="20" fill="#ffffff" text-anchor="middle" font-weight="700">A</text><text x="320" y="412" font-size="20" fill="#1f2933" text-anchor="start">答應</text><rect x="470" y="391" width="34" height="32" rx="6" fill="#1f2933"/><text x="487" y="415" font-size="20" fill="#ffffff" text-anchor="middle" font-weight="700">B</text><text x="540" y="412" font-size="20" fill="#1f2933" text-anchor="start">拒絕</text>
+
+</svg>
