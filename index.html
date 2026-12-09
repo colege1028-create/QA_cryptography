@@ -47,14 +47,6 @@ a { color: var(--blue); text-underline-offset: .18em; }
 .center .scene { font-size: clamp(22px, 2vw, 28px); }
 .story .figure img { max-height: 46vh; }
 .rules li { margin-bottom: 10px; }
-/* 最後一頁的分工表：預設收起，按「分工表」才展開 */
-.team { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-top: 20px; width: 100%; }
-.team[hidden] { display: none; }
-.member { background: var(--card); border: 1px solid var(--line); border-top: 4px solid var(--blue); border-radius: 10px; padding: 14px 18px 16px; }
-.member h2 { margin: 0; font-size: 24px; }
-.member .role { margin: 2px 0 10px; color: var(--blue); font-size: 15px; font-weight: 600; }
-.member ul { margin: 0; padding-left: 1.2em; font-size: 17px; line-height: 1.55; }
-.member li { margin-bottom: 4px; }
 .toc ol { padding-left: 1.4em; margin: 0; }
 .toc li { margin: 0 0 14px; }
 .toc a { font-weight: 600; text-decoration: none; }
@@ -69,7 +61,6 @@ button:focus-visible, a:focus-visible { outline: 3px solid var(--blue); outline-
 #counter { min-width: 5em; text-align: center; font-size: 18px; }
 .hint { margin: 0; color: var(--muted); font-size: 14px; }
 @media (max-width: 860px) {
-  .team { grid-template-columns: 1fr; }
   .slide { padding: 20px 20px 16px; }
   nav { padding: 10px 20px; }
   .body.has-image { grid-template-columns: 1fr; }
@@ -101,25 +92,6 @@ button:focus-visible, a:focus-visible { outline: 3px solid var(--blue); outline-
   const revealBtn = document.getElementById("reveal");
   const backBtn = document.getElementById("back");
   const counter = document.getElementById("counter");
-  // 分工表（最後一頁）：要改內容就改這裡
-  const TEAM = [
-    { name: "吳東展", role: "題目與簡報", items: [
-      "題目撰寫",
-      "HTML 簡報製作",
-    ] },
-    { name: "黃品翰", role: "遊戲規則與道具", items: [
-      "遊戲規則討論：擲骰走格、答錯減格",
-      "道具製作：9 組 A／B 亮牌卡、組別磁鐵",
-      "活動當天道具準備與發放",
-      "題目審查：選項難度、用詞與正確性",
-    ] },
-    { name: "陳俊維", role: "白板地圖與規則", items: [
-      "白板地圖設計：格數與路線規劃",
-      "功能地塊配置：前進、後退、捷徑",
-      "遊戲規則討論：地圖長度與勝負節奏",
-      "題目審查：選項難度、用詞與正確性",
-    ] },
-  ];
   let current = 0;
   let revealed = false;
   let returnTo = null;
@@ -201,14 +173,9 @@ button:focus-visible, a:focus-visible { outline: 3px solid var(--blue); outline-
       case "ending":
         return `<section class="slide center"><p class="kicker">投票結果</p><h1>${s.title}</h1><div class="scene">${s.text}</div>
           <div class="vote"><button class="primary" type="button" data-goto="life">進入第二階段：生活資安</button></div></section>`;
-      case "end": {
-        const cards = TEAM.map(m => `<div class="member"><h2>${m.name}</h2><p class="role">${m.role}</p>
-          <ul>${m.items.map(x => `<li>${x}</li>`).join("")}</ul></div>`).join("");
+      case "end":
         return `<section class="slide center"><p class="kicker">遊戲結束</p><h1>謝謝大家！</h1>
-          <div class="scene"><p>加密、簽章、憑證再強，最後一道防線還是人。</p></div>
-          <div class="vote"><button type="button" data-team aria-expanded="false">分工表</button></div>
-          <div class="team" hidden>${cards}</div></section>`;
-      }
+          <div class="scene"><p>加密、簽章、憑證再強，最後一道防線還是人。</p></div></section>`;
       default:
         return renderQuestion(s);
     }
@@ -276,16 +243,10 @@ button:focus-visible, a:focus-visible { outline: 3px solid var(--blue); outline-
   }
 
   stage.addEventListener("click", e => {
-    const t = e.target.closest("[data-jump],[data-ending],[data-goto],[data-team]");
+    const t = e.target.closest("[data-jump],[data-ending],[data-goto]");
     if (!t) return;
     e.preventDefault();
-    if (t.hasAttribute("data-team")) {
-      const panel = stage.querySelector(".team");
-      panel.hidden = !panel.hidden;
-      t.setAttribute("aria-expanded", String(!panel.hidden));
-      t.textContent = panel.hidden ? "分工表" : "收起分工表";
-      if (!panel.hidden) panel.scrollIntoView({ block: "nearest" });
-    } else if (t.dataset.jump) {
+    if (t.dataset.jump) {
       const target = indexOfQuestion(Number(t.dataset.jump));
       if (target >= 0) { returnTo = current; show(target, true); }
     } else if (t.dataset.ending) {
