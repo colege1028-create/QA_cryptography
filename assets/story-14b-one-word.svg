@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" width="800" height="450" font-family="PingFang TC, Microsoft JhengHei, Noto Sans TC, Helvetica, Arial, sans-serif">
+<title>改一個字</title>
+<rect width="800" height="450" fill="#f7f7f4"/>
+<text x="40" y="52" font-size="26" font-weight="700" fill="#1f2933">改一個字</text>
+<rect x="160" y="90" width="340" height="270" fill="#ffffff" stroke="#1f2933" stroke-width="2"/><text x="330" y="200" font-size="34" fill="#1f2933" text-anchor="middle">我　　　你</text><text x="330" y="200" font-size="34" fill="#1f2933" text-anchor="middle">喜歡</text><line x1="294" y1="190" x2="366" y2="190" stroke="#1f2933" stroke-width="4"/><text x="330" y="148" font-size="30" fill="#2563eb" text-anchor="middle" font-weight="700">討厭</text><text x="300" y="300" font-size="22" fill="#616e7c" text-anchor="middle">—— 東東</text><circle cx="430" cy="300" r="32" fill="none" stroke="#dc2626" stroke-width="5"/><text x="430" y="312" font-size="30" fill="#dc2626" text-anchor="middle" font-weight="700">東</text><g><circle cx="650" cy="312.0" r="17.6" fill="#1f2933"/><rect x="627.6" y="332.8" width="44.800000000000004" height="51.2" rx="11.200000000000001" fill="#1f2933"/><circle cx="643.6" cy="310.4" r="3.2" fill="#ffffff"/><circle cx="656.4" cy="310.4" r="3.2" fill="#ffffff"/><text x="650" y="406.4" font-size="16.0" fill="#1f2933" text-anchor="middle">西西</text></g><text x="650" y="200" font-size="20" fill="#1f2933" text-anchor="middle">章沒動喔</text>
+
+</svg>

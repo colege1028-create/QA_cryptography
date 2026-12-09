@@ -1,0 +1,257 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>倒數 1:00</title>
+<style>
+* { box-sizing: border-box; }
+html { height: 100%; }
+body { margin: 0; min-height: 100%; background: #f7f7f4; color: #1f2933; font-family: system-ui, -apple-system, "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif; display: flex; flex-direction: column; align-items: center; gap: 3.5vh; padding: 24px; }
+/* 不讓任何一列被壓扁；上下用 auto margin 置中，視窗太矮時改成捲動 */
+body > * { flex-shrink: 0; }
+#time { margin: auto 0 0; font-size: min(32vw, 40vh); font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; cursor: pointer; user-select: none; }
+#time.over { font-size: min(22vw, 34vh); }
+.bar { width: min(90vw, 720px); height: 16px; background: #e4e7eb; border-radius: 999px; overflow: hidden; }
+#fill { height: 100%; background: #2563eb; transform-origin: left center; }
+body.warn #time { color: #c2410c; }
+body.warn #fill { background: #c2410c; }
+body.done #time { color: #dc2626; animation: pulse 1s ease-in-out infinite; }
+@keyframes pulse { 50% { opacity: .35; } }
+@media (prefers-reduced-motion: reduce) { body.done #time { animation: none; } }
+.controls { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; justify-content: center; }
+button[hidden], span[hidden] { display: none; }
+button { background: #fff; color: #2563eb; border: 1px solid #2563eb; padding: 8px 20px; border-radius: 6px; font: inherit; font-size: 18px; cursor: pointer; min-height: 44px; }
+button.primary { background: #2563eb; color: #fff; }
+button:focus-visible { outline: 3px solid #2563eb; outline-offset: 3px; }
+.skip { padding: 8px 14px; }
+/* 曲名按鈕：顯示目前這首，點一下開關音樂 */
+#track { max-width: min(42vw, 260px); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 16px; }
+#track .no { color: #616e7c; margin: 0 .4em; font-variant-numeric: tabular-nums; }
+#track.muted { color: #9aa5b1; border-color: #cbd2d9; text-decoration: line-through; }
+.hint { margin: 0 0 auto; color: #616e7c; font-size: 14px; text-align: center; }
+</style>
+</head>
+<body>
+<p id="time" role="timer" aria-live="off">1:00</p>
+<div class="bar" aria-hidden="true"><div id="fill"></div></div>
+<div class="controls">
+  <button id="toggle" class="primary" type="button">開始</button>
+  <button id="minus" type="button" aria-label="倒數時間減 15 秒，到 0 回到 2 分鐘">−15 秒</button>
+  <button id="track" type="button" hidden></button>
+  <button id="next" class="skip" type="button" aria-label="下一首" hidden>⏭</button>
+  <button id="unlock" class="primary" type="button" hidden>點一下開啟音樂</button>
+</div>
+<p class="hint">空白鍵 開始／暫停　R 重設　− 減 15 秒<span id="music-hint" hidden>　→ 下一首　M 音樂開關</span></p>
+<script>
+(() => {
+  "use strict";
+  // 倒數時長：預設 1 分鐘；按「−15 秒」單向遞減，減到 0 回到 2 分鐘（1:00 → 0:45 → 0:30 → 0:15 → 2:00 → 1:45 …）
+  // 只在這個視窗開著時有效；關掉重開回到 1 分鐘
+  const STEP = 15 * 1000;
+  const MAX_TOTAL = 120 * 1000;
+  let total = 60 * 1000;
+  const WARN = 10 * 1000;
+  const timeEl = document.getElementById("time");
+  const fill = document.getElementById("fill");
+  const toggleBtn = document.getElementById("toggle");
+  let remaining = total;
+  let endAt = null;   // 計時中才有值（performance.now() 的結束時刻）
+  let tick = null;
+
+  // ── 倒數音樂播放列表 ──
+  // 音檔放在 repo 的 MUSIC_DIR 資料夾，再執行 產生工具/build_playlist.py 產生 playlist.js。
+  // 沒有 playlist.js 或列表是空的：當一般計時器用，不顯示任何音樂元件。
+  const MUSIC_DIR = "audio";
+  const music = new Audio();
+  music.loop = true;          // 歌比倒數短就重複播；時間到、暫停、重設都會停
+  music.preload = "auto";
+  const trackEl = document.getElementById("track");
+  const nextBtn = document.getElementById("next");
+  const unlockBtn = document.getElementById("unlock");
+  let tracks = [];
+  let index = 0;
+  let broken = false;         // 目前這首載入失敗（檔案不見等），安靜跳過
+  let muted = false;
+  const store = {
+    get: k => { try { return localStorage.getItem(k); } catch (_) { return null; } },
+    set: (k, v) => { try { localStorage.setItem(k, v); } catch (_) {} },
+  };
+  muted = store.get("tuankang-timer-muted") === "1";
+
+  const running = () => endAt !== null;
+  const titleOf = f => f.replace(/\.[^.]+$/, "");
+
+  function playMusic() {
+    if (!tracks.length || muted || broken) return;
+    music.play().then(() => { unlockBtn.hidden = true; }).catch(err => {
+      // 瀏覽器擋自動播放：這個視窗還沒被點過，點一下按鈕之後就不會再擋
+      if (err.name === "NotAllowedError") unlockBtn.hidden = false;
+    });
+  }
+  function stopMusic(rewind) {
+    music.pause();
+    if (rewind && music.src) music.currentTime = 0;
+  }
+  function drawPlayer() {
+    if (!tracks.length) return;
+    trackEl.innerHTML = "";
+    const no = document.createElement("span");
+    no.className = "no";
+    no.textContent = `${index + 1}/${tracks.length}`;
+    trackEl.append("♪", no, titleOf(tracks[index]));
+    trackEl.title = `${tracks[index]}（點一下${muted ? "開啟" : "關閉"}音樂）`;
+    trackEl.setAttribute("aria-label", `${muted ? "音樂已關閉" : "播放中"}：${titleOf(tracks[index])}，點一下切換`);
+    trackEl.classList.toggle("muted", muted);
+  }
+  // 換歌：從新歌開頭播；倒數中就直接接著播，沒在倒數就只是選好
+  function select(i) {
+    if (!tracks.length) return;
+    index = (i + tracks.length) % tracks.length;
+    store.set("tuankang-timer-track", tracks[index]);
+    broken = false;
+    music.src = `./${MUSIC_DIR}/${encodeURIComponent(tracks[index])}`;
+    drawPlayer();
+    if (running()) playMusic();
+  }
+  function toggleMute() {
+    if (!tracks.length) return;
+    muted = !muted;
+    store.set("tuankang-timer-muted", muted ? "1" : "0");
+    if (muted) { stopMusic(false); unlockBtn.hidden = true; }
+    else if (running()) playMusic();
+    drawPlayer();
+  }
+  music.addEventListener("error", () => { if (music.src) { broken = true; unlockBtn.hidden = true; } });
+  // ── 時間到音效 ──
+  // 放在 MUSIC_DIR/end/ 底下（子資料夾不會被列進播放列表）。沒有這個檔就安靜結束，不顯示任何訊息。
+  // 音效比 END_SECONDS 短會重複播，比較長會在最後淡出。不受「音樂：開／關」影響。
+  const END_SOUND = "end/時間到.mp3";
+  const END_SECONDS = 5;
+  const FADE_MS = 800;
+  const endSound = new Audio(`./${MUSIC_DIR}/${END_SOUND.split("/").map(encodeURIComponent).join("/")}`);
+  endSound.loop = true;
+  endSound.preload = "auto";
+  let endTimer = null;
+  let fadeTimer = null;
+
+  function stopEnd() {
+    clearTimeout(endTimer);
+    clearInterval(fadeTimer);
+    endSound.pause();
+    endSound.currentTime = 0;
+    endSound.volume = 1;
+  }
+  function playEnd() {
+    stopEnd();
+    endSound.play().catch(() => {});   // 檔案不存在或被擋：安靜略過
+    endTimer = setTimeout(() => {
+      const t0 = performance.now();
+      fadeTimer = setInterval(() => {
+        const k = 1 - (performance.now() - t0) / FADE_MS;
+        if (k <= 0) stopEnd(); else endSound.volume = k;
+      }, 50);
+    }, END_SECONDS * 1000 - FADE_MS);
+  }
+
+  unlockBtn.addEventListener("click", () => {
+    unlockBtn.hidden = true;
+    endSound.play().then(() => endSound.pause()).catch(() => {});  // 順便解鎖時間到音效
+    if (running()) playMusic();
+    else music.play().then(() => music.pause()).catch(() => {});  // 先解鎖，下次倒數直接播
+  });
+  trackEl.addEventListener("click", toggleMute);
+  nextBtn.addEventListener("click", () => select(index + 1));
+
+  function initPlaylist(list) {
+    tracks = Array.isArray(list) ? list.filter(f => typeof f === "string" && f) : [];
+    if (!tracks.length) return;
+    const saved = tracks.indexOf(store.get("tuankang-timer-track"));
+    trackEl.hidden = false;
+    nextBtn.hidden = false;
+    document.getElementById("music-hint").hidden = false;
+    select(saved >= 0 ? saved : 0);   // 倒數已經開始的話，select 會順便開始播
+  }
+  const s = document.createElement("script");
+  s.src = `./${MUSIC_DIR}/playlist.js`;
+  s.onload = () => initPlaylist(window.PLAYLIST);
+  s.onerror = () => initPlaylist([]);
+  document.head.append(s);
+
+  // ── 倒數 ──
+  const left = () => endAt === null ? remaining : Math.max(0, endAt - performance.now());
+  const fmt = ms => { const s = Math.ceil(ms / 1000); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`; };
+
+  function draw() {
+    const ms = left();
+    const done = ms === 0;
+    timeEl.textContent = done ? "時間到" : fmt(ms);
+    timeEl.classList.toggle("over", done);
+    fill.style.transform = `scaleX(${ms / total})`;
+    document.body.classList.toggle("warn", !done && ms <= WARN);
+    document.body.classList.toggle("done", done);
+    toggleBtn.textContent = done ? "再一次" : running() ? "暫停" : ms < total ? "繼續" : "開始";
+    document.title = done ? "時間到" : `倒數 ${fmt(ms)}`;
+  }
+
+  function stop() { clearInterval(tick); tick = null; }
+
+  function step() {
+    if (left() === 0) { remaining = 0; endAt = null; stop(); stopMusic(true); playEnd(); }
+    draw();
+  }
+
+  function start() {
+    if (running() || remaining === 0) return;
+    stopEnd();
+    endAt = performance.now() + remaining;
+    tick = setInterval(step, 100);
+    playMusic();
+    draw();
+  }
+
+  function pause() {
+    if (!running()) return;
+    remaining = left();
+    endAt = null;
+    stop();
+    stopMusic(false);
+    draw();
+  }
+
+  function reset() { stop(); stopMusic(true); stopEnd(); endAt = null; remaining = total; draw(); }
+  function restart() { reset(); start(); }
+  // 倒數中按：用新時長重新倒數；沒在倒數：停在新時長
+  function minus15() {
+    total = total - STEP <= 0 ? MAX_TOTAL : total - STEP;
+    if (running()) restart(); else reset();
+  }
+
+  function toggle() {
+    if (running()) pause();
+    else if (remaining === 0) restart();
+    else start();
+  }
+
+  // 投影頁開啟時網址帶 #go…，換題再按一次會改 hash，重新倒數
+  function fromHash() { if (location.hash.startsWith("#go")) restart(); }
+
+  toggleBtn.addEventListener("click", toggle);
+  timeEl.addEventListener("click", toggle);
+  document.getElementById("minus").addEventListener("click", minus15);
+  document.addEventListener("keydown", e => {
+    if (e.altKey || e.ctrlKey || e.metaKey) return;
+    if (e.key === " " && e.target.closest("button")) return; // 交給按鈕本身，避免觸發兩次
+    if (e.key === " ") { e.preventDefault(); toggle(); }
+    else if (e.key === "r" || e.key === "R") { e.preventDefault(); reset(); }
+    else if (e.key === "m" || e.key === "M") { e.preventDefault(); toggleMute(); }
+    else if (e.key === "-" || e.key === "_" || e.key === "ArrowDown") { e.preventDefault(); minus15(); }
+    else if (e.key === "ArrowRight" && tracks.length) { e.preventDefault(); select(index + 1); }
+  });
+  window.addEventListener("hashchange", fromHash);
+  draw();
+  fromHash();
+})();
+</script>
+</body>
+</html>

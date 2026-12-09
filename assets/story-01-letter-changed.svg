@@ -1,7 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" width="800" height="450" font-family="PingFang TC, Noto Sans TC, Helvetica, Arial, sans-serif">
-<title>第 1 題：信被改了一個字</title>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" width="800" height="450" font-family="PingFang TC, Microsoft JhengHei, Noto Sans TC, Helvetica, Arial, sans-serif">
+<title>信被改了一個字</title>
 <rect width="800" height="450" fill="#f7f7f4"/>
-<text x="40" y="52" font-size="26" font-weight="700" fill="#1f2933">第 1 題：信被改了一個字</text>
+<text x="40" y="52" font-size="26" font-weight="700" fill="#1f2933">信被改了一個字</text>
 <rect x="220" y="100" width="360" height="240" fill="#ffffff" stroke="#1f2933" stroke-width="2"/><text x="400" y="190" font-size="34" fill="#1f2933" text-anchor="middle">我　　　你很久了</text><text x="352" y="190" font-size="34" fill="#1f2933" text-anchor="middle">喜歡</text><line x1="316" y1="180" x2="390" y2="180" stroke="#1f2933" stroke-width="4"/><text x="352" y="140" font-size="30" fill="#2563eb" text-anchor="middle" font-weight="700">討厭</text><text x="400" y="300" font-size="22" fill="#616e7c" text-anchor="middle">—— 東東</text><g><circle cx="680" cy="312.0" r="17.6" fill="#1f2933"/><rect x="657.6" y="332.8" width="44.800000000000004" height="51.2" rx="11.200000000000001" fill="#1f2933"/><circle cx="673.6" cy="310.4" r="3.2" fill="#ffffff"/><circle cx="686.4" cy="310.4" r="3.2" fill="#ffffff"/><text x="680" y="406.4" font-size="16.0" fill="#1f2933" text-anchor="middle">西西</text></g>
 
 </svg>

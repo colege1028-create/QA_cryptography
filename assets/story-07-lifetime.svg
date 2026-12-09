@@ -1,7 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" width="800" height="450" font-family="PingFang TC, Noto Sans TC, Helvetica, Arial, sans-serif">
-<title>第 7 題：西西一輩子也試不完</title>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" width="800" height="450" font-family="PingFang TC, Microsoft JhengHei, Noto Sans TC, Helvetica, Arial, sans-serif">
+<title>西西一輩子也試不完</title>
 <rect width="800" height="450" fill="#f7f7f4"/>
-<text x="40" y="52" font-size="26" font-weight="700" fill="#1f2933">第 7 題：西西一輩子也試不完</text>
+<text x="40" y="52" font-size="26" font-weight="700" fill="#1f2933">西西一輩子也試不完</text>
 <g><circle cx="160" cy="270.0" r="22.0" fill="#1f2933"/><rect x="132.0" y="296.0" width="56.0" height="64.0" rx="14.0" fill="#1f2933"/><circle cx="152.0" cy="268.0" r="4.0" fill="#ffffff"/><circle cx="168.0" cy="268.0" r="4.0" fill="#ffffff"/><text x="160" y="388.0" font-size="20.0" fill="#1f2933" text-anchor="middle">年輕的西西</text></g><line x1="240" y1="260" x2="560" y2="260" stroke="#1f2933" stroke-width="3"/><path d="M560 260 L549.2 265.2 L549.2 254.8 z" fill="#1f2933"/><g><circle cx="640" cy="270.0" r="22.0" fill="#1f2933"/><rect x="612.0" y="296.0" width="56.0" height="64.0" rx="14.0" fill="#1f2933"/><circle cx="632.0" cy="268.0" r="4.0" fill="#ffffff"/><circle cx="648.0" cy="268.0" r="4.0" fill="#ffffff"/><text x="640" y="388.0" font-size="20.0" fill="#1f2933" text-anchor="middle">老了的西西</text></g><line x1="690" y1="300" x2="700" y2="390" stroke="#1f2933" stroke-width="5"/><text x="400" y="230" font-size="22" fill="#1f2933" text-anchor="middle">試、試、試……</text><text x="400" y="310" font-size="24" fill="#2563eb" text-anchor="middle" font-weight="700">還沒試完</text>
 
 </svg>

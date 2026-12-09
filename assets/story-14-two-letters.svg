@@ -1,7 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" width="800" height="450" font-family="PingFang TC, Noto Sans TC, Helvetica, Arial, sans-serif">
-<title>第 14 題：兩封都署名東東</title>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" width="800" height="450" font-family="PingFang TC, Microsoft JhengHei, Noto Sans TC, Helvetica, Arial, sans-serif">
+<title>兩封都署名東東</title>
 <rect width="800" height="450" fill="#f7f7f4"/>
-<text x="40" y="52" font-size="26" font-weight="700" fill="#1f2933">第 14 題：兩封都署名東東</text>
+<text x="40" y="52" font-size="26" font-weight="700" fill="#1f2933">兩封都署名東東</text>
 <rect x="150" y="100" width="200" height="240" fill="#ffffff" stroke="#1f2933" stroke-width="2"/><text x="250" y="200" font-size="24" fill="#1f2933" text-anchor="middle">我喜歡你</text><text x="300" y="300" font-size="20" fill="#1f2933" text-anchor="middle">—— 東東</text><rect x="450" y="100" width="200" height="240" fill="#ffffff" stroke="#1f2933" stroke-width="2"/><text x="550" y="200" font-size="24" fill="#1f2933" text-anchor="middle">我喜歡你</text><text x="600" y="300" font-size="20" fill="#1f2933" text-anchor="middle">—— 東東</text><text x="400" y="230" font-size="48" fill="#2563eb" text-anchor="middle" font-weight="700">？</text>
 
 </svg>

@@ -6,24 +6,46 @@
 <title>擲骰子</title>
 <style>
 * { box-sizing: border-box; }
-html, body { height: 100%; margin: 0; }
-body { background: #f7f7f4; color: #1f2933; font-family: system-ui, -apple-system, "PingFang TC", "Noto Sans TC", sans-serif; display: flex; align-items: center; justify-content: center; padding: 24px; }
-#board { display: flex; flex-wrap: wrap; gap: 20px; justify-content: center; align-items: center; max-width: 720px; }
-.die { width: 140px; height: 140px; border: 5px solid #1f2933; border-radius: 26px; background: #fff; font: inherit; font-size: 72px; font-weight: 700; color: #1f2933; cursor: pointer; box-shadow: 0 6px 10px rgba(31, 41, 51, .15); }
+html { height: 100%; }
+body { margin: 0; min-height: 100%; background: #f7f7f4; color: #1f2933; font-family: system-ui, -apple-system, "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif; display: flex; flex-direction: column; align-items: center; gap: 20px; padding: 20px; }
+/* 上下用 auto margin 置中：內容超出視窗時從頂端開始捲動，不會被切掉 */
+#board { --size: 100px; margin-top: auto; display: grid; grid-template-columns: repeat(3, auto); gap: 14px 24px; justify-content: center; align-items: center; }
+.hint { margin-bottom: auto !important; }
+.cell { display: flex; flex-direction: column; align-items: center; gap: 6px; user-select: none; }
+#board.row .cell { flex-direction: row; }
+.group, .state { white-space: nowrap; font-variant-numeric: tabular-nums; }
+/* 精簡模式：視窗小時只留組號與「答對／答錯」，把空間讓給骰子 */
+#board.compact .long { display: none; }
+#board.compact .group { font-size: 18px; }
+#board.compact .state { font-size: 13px; padding: 2px 8px; }
+.state { font: inherit; font-size: 15px; font-weight: 700; padding: 4px 14px; border: 2px solid #86efac; border-radius: 999px; background: #dcfce7; color: #15803d; cursor: pointer; }
+.state:focus-visible { outline: 3px solid #2563eb; outline-offset: 2px; }
+.cell.wrong .state { border-color: #fca5a5; }
+.cell.wrong .state { background: #fee2e2; color: #b91c1c; }
+.cell.wrong .die { border-color: #dc2626; border-style: dashed; color: #b91c1c; }
+.group { font-size: 20px; font-weight: 700; }
+.die { flex: none; width: var(--size); height: var(--size); border: clamp(2px, calc(var(--size) * .045), 5px) solid #1f2933; border-radius: 22%; background: #fff; font: inherit; font-size: calc(var(--size) * .55); font-weight: 700; color: #1f2933; cursor: pointer; box-shadow: 0 6px 10px rgba(31, 41, 51, .15); }
 .die:focus-visible { outline: 4px solid #2563eb; outline-offset: 4px; }
 .die.pop { animation: pop .12s ease-out; }
 @keyframes pop { from { transform: scale(.9); } to { transform: scale(1); } }
-.tool { width: 48px; height: 48px; border-radius: 50%; border: 2px dashed #9aa5b1; background: transparent; color: #616e7c; font-size: 28px; cursor: pointer; }
-.tool[hidden] { display: none; }
-#all { width: auto; padding: 0 20px; border-radius: 24px; font-size: 20px; }
+.tools { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px; align-items: center; }
+.tool { width: 48px; height: 48px; border-radius: 50%; border: 2px dashed #9aa5b1; background: transparent; color: #616e7c; font: inherit; font-size: 28px; cursor: pointer; }
+.tool:disabled { opacity: .35; cursor: default; }
+#all { width: auto; padding: 0 22px; border-radius: 24px; border-style: solid; border-color: #2563eb; background: #2563eb; color: #fff; font-size: 20px; }
+#reset { width: auto; padding: 0 16px; border-radius: 24px; font-size: 16px; }
+.hint { margin: 0; color: #616e7c; font-size: 14px; text-align: center; }
+@media (max-height: 420px) { .hint { display: none; } }
 </style>
 </head>
 <body>
-<div id="board">
-  <button class="tool" id="remove" type="button" aria-label="減少骰子">−</button>
-  <button class="tool" id="add" type="button" aria-label="新增骰子">+</button>
+<div id="board"></div>
+<div class="tools">
+  <button class="tool" id="remove" type="button" aria-label="減少一組">−</button>
   <button class="tool" id="all" type="button">全部擲</button>
+  <button class="tool" id="add" type="button" aria-label="增加一組">+</button>
+  <button class="tool" id="reset" type="button">全部答對</button>
 </div>
+<p class="hint">點標籤 切換答對／答錯　點骰子 該組重擲　空白鍵 全部擲　1–9 擲該組　R 全部改回答對</p>
 <script>
 (() => {
   "use strict";
@@ -31,56 +53,142 @@ body { background: #f7f7f4; color: #1f2933; font-family: system-ui, -apple-syste
   const board = document.getElementById("board");
   const addBtn = document.getElementById("add");
   const removeBtn = document.getElementById("remove");
-  const allBtn = document.getElementById("all");
+  const tools = document.querySelector(".tools");
+  const hint = document.querySelector(".hint");
+  const GAP_X = 24, GAP_Y = 14, INNER = 6, MIN_SIZE = 24, MAX_SIZE = 180;
 
-  // crypto.getRandomValues 加拒絕取樣，1–6 機率相同
-  function roll() {
-    const buf = new Uint8Array(1);
-    do { crypto.getRandomValues(buf); } while (buf[0] >= 252);
-    return (buf[0] % 6) + 1;
+  // 依視窗大小挑欄數（1 欄直排到 n 欄橫排）與格子排法，讓骰子盡量大。
+  // 直式：組名在上、標籤在下；橫式：組名、骰子、標籤排成一列，適合窄長視窗。
+  function layout() {
+    const cells = board.querySelectorAll(".cell");
+    const n = cells.length;
+    if (!n) return;
+    const cs = getComputedStyle(document.body);
+    const gap = parseFloat(cs.rowGap) || 0;
+    const W = document.documentElement.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) - 2;
+    const H = window.innerHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom)
+      - tools.offsetHeight - gap - (hint.offsetParent ? hint.offsetHeight + gap : 0) - 2;
+    const plan = compact => {
+      board.classList.toggle("compact", compact);
+      return { compact, ...fit(n, W, H, cells[0].querySelector(".group").getBoundingClientRect(), cells[0].querySelector(".state").getBoundingClientRect()) };
+    };
+    const full = plan(false), small = plan(true);
+    // 完整標籤優先；只有骰子太小、精簡後明顯變大時才精簡
+    const best = full.size >= 72 || (full.size > MIN_SIZE && small.size < full.size * 1.15) ? full : small;
+    board.classList.toggle("compact", best.compact);
+    board.style.setProperty("--size", `${Math.max(MIN_SIZE, Math.min(MAX_SIZE, Math.floor(best.size)))}px`);
+    board.style.gridTemplateColumns = `repeat(${best.cols}, auto)`;
+    board.classList.toggle("row", best.row);
   }
 
-  function dice() { return board.querySelectorAll(".die"); }
+  function fit(n, W, H, lab, chip) {
+    let best = null;
+    for (let cols = 1; cols <= n; cols++) {
+      const rows = Math.ceil(n / cols);
+      const cw = (W - (cols - 1) * GAP_X) / cols;
+      const ch = (H - (rows - 1) * GAP_Y) / rows;
+      if (cw >= Math.max(lab.width, chip.width)) {
+        const size = Math.min(cw, ch - lab.height - chip.height - 2 * INNER);
+        if (!best || size > best.size) best = { size, cols, row: false };
+      }
+      if (ch >= Math.max(lab.height, chip.height)) {
+        const size = Math.min(cw - lab.width - chip.width - 2 * INNER, ch);
+        if (!best || size > best.size + 4) best = { size, cols, row: true };  // 差不多大時偏好直式
+      }
+    }
+    if (best && best.size >= MIN_SIZE) return best;
+    // 視窗太小：用最小尺寸、橫式格子，欄數以塞得進寬度為準，多出的高度往下捲動
+    const cellW = MIN_SIZE + lab.width + chip.width + 2 * INNER;
+    return { size: MIN_SIZE, cols: Math.max(1, Math.min(n, Math.floor((W + GAP_X) / (cellW + GAP_X)))), row: true };
+  }
+
+  let pending = 0;
+  const relayout = () => { cancelAnimationFrame(pending); pending = requestAnimationFrame(layout); };
+
+  // crypto.getRandomValues 加拒絕取樣，1–max 機率相同
+  function roll(max) {
+    const limit = 256 - (256 % max);
+    const buf = new Uint8Array(1);
+    do { crypto.getRandomValues(buf); } while (buf[0] >= limit);
+    return (buf[0] % max) + 1;
+  }
+
+  // 答錯：規則是 1–3 照走、4–6 減 3，等同只擲 1–3
+  const isWrong = d => d.closest(".cell").classList.contains("wrong");
+
+  function setWrong(cell, wrong) {
+    cell.classList.toggle("wrong", wrong);
+    cell.querySelector(".state").innerHTML = wrong ? "答錯<span class=\"long\">　1–3</span>" : "答對<span class=\"long\">　1–6</span>";
+    const d = cell.querySelector(".die");
+    d.textContent = "";
+    d.setAttribute("aria-label", `第 ${d.dataset.group} 組，${wrong ? "答錯" : "答對"}，點一下擲`);
+  }
+
+  const dice = () => board.querySelectorAll(".die");
 
   function update() {
     const n = dice().length;
-    addBtn.hidden = n >= MAX;
-    removeBtn.hidden = n <= 1;
-    allBtn.hidden = n <= 1;
+    addBtn.disabled = n >= MAX;
+    removeBtn.disabled = n <= 1;
   }
 
   function rollDie(d) {
-    const v = roll();
+    const wrong = isWrong(d);
+    const v = roll(wrong ? 3 : 6);
     d.textContent = v;
-    d.setAttribute("aria-label", `${v} 點`);
+    d.setAttribute("aria-label", `第 ${d.dataset.group} 組，${wrong ? "答錯" : "答對"}，${v} 點`);
     d.classList.remove("pop"); void d.offsetWidth; d.classList.add("pop");
   }
 
   function rollAll() { dice().forEach(rollDie); }
 
   function addDie() {
-    if (dice().length >= MAX) return;
+    const n = dice().length;
+    if (n >= MAX) return;
+    const g = n + 1;
+    const cell = document.createElement("div");
+    cell.className = "cell";
+    const label = document.createElement("span");
+    label.className = "group";
+    label.innerHTML = `<span class="long">第 </span>${g}<span class="long"> 組</span>`;
     const d = document.createElement("button");
     d.type = "button";
     d.className = "die";
-    d.textContent = "";
-    d.setAttribute("aria-label", "骰子，點一下擲");
+    d.dataset.group = g;
     d.addEventListener("click", () => rollDie(d));
-    board.insertBefore(d, removeBtn);
+    const state = document.createElement("button");
+    state.type = "button";
+    state.className = "state";
+    state.setAttribute("aria-label", `切換第 ${g} 組答對／答錯`);
+    state.addEventListener("click", () => setWrong(cell, !cell.classList.contains("wrong")));
+    cell.append(label, d, state);
+    board.append(cell);
+    setWrong(cell, false);
     update();
+    relayout();
   }
 
   addBtn.addEventListener("click", addDie);
-  allBtn.addEventListener("click", rollAll);
-  document.addEventListener("keydown", e => {
-    if (e.key === " " && !e.altKey && !e.ctrlKey && !e.metaKey) { e.preventDefault(); rollAll(); }
-  });
   removeBtn.addEventListener("click", () => {
-    const all = dice();
-    if (all.length > 1) all[all.length - 1].remove();
+    const cells = board.querySelectorAll(".cell");
+    if (cells.length > 1) cells[cells.length - 1].remove();
     update();
+    relayout();
   });
-  addDie();
+  document.getElementById("all").addEventListener("click", rollAll);
+  const resetAll = () => board.querySelectorAll(".cell").forEach(c => setWrong(c, false));
+  document.getElementById("reset").addEventListener("click", resetAll);
+  document.addEventListener("keydown", e => {
+    if (e.altKey || e.ctrlKey || e.metaKey) return;
+    if (e.key === " " && e.target.closest("button")) return; // 交給按鈕本身，避免觸發兩次
+    if (e.key === " ") { e.preventDefault(); rollAll(); return; }
+    if (e.key === "r" || e.key === "R") { e.preventDefault(); resetAll(); return; }
+    const d = /^[1-9]$/.test(e.key) && dice()[Number(e.key) - 1];
+    if (d) { e.preventDefault(); rollDie(d); }
+  });
+  for (let i = 0; i < MAX; i++) addDie();
+  window.addEventListener("resize", relayout);
+  if (document.fonts) document.fonts.ready.then(relayout);
 })();
 </script>
 </body>

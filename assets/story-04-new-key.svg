@@ -1,7 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" width="800" height="450" font-family="PingFang TC, Noto Sans TC, Helvetica, Arial, sans-serif">
-<title>第 4 題：換一套新暗號</title>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" width="800" height="450" font-family="PingFang TC, Microsoft JhengHei, Noto Sans TC, Helvetica, Arial, sans-serif">
+<title>換一套新暗號</title>
 <rect width="800" height="450" fill="#f7f7f4"/>
-<text x="40" y="52" font-size="26" font-weight="700" fill="#1f2933">第 4 題：換一套新暗號</text>
+<text x="40" y="52" font-size="26" font-weight="700" fill="#1f2933">換一套新暗號</text>
 <circle cx="170" cy="200" r="12.0" fill="none" stroke="#9aa5b1" stroke-width="5.0"/><path d="M182.0 200 h40.0 M210.0 200 v12.0 M220.0 200 v9.0" stroke="#9aa5b1" stroke-width="5.0" fill="none"/><text x="200" y="250" font-size="20" fill="#616e7c" text-anchor="middle">舊規則</text><line x1="260" y1="200" x2="380" y2="200" stroke="#1f2933" stroke-width="3"/><path d="M380 200 L369.2 205.2 L369.2 194.8 z" fill="#1f2933"/><circle cx="420" cy="200" r="12.0" fill="none" stroke="#2563eb" stroke-width="5.0"/><path d="M432.0 200 h40.0 M460.0 200 v12.0 M470.0 200 v9.0" stroke="#2563eb" stroke-width="5.0" fill="none"/><text x="450" y="250" font-size="20" fill="#1f2933" text-anchor="middle">新規則</text><text x="600" y="210" font-size="22" fill="#1f2933" text-anchor="middle">怎麼交給</text><text x="600" y="245" font-size="22" fill="#1f2933" text-anchor="middle">東東醬？</text><g><circle cx="400" cy="368.0" r="15.399999999999999" fill="#1f2933"/><rect x="380.4" y="386.2" width="39.199999999999996" height="44.8" rx="9.799999999999999" fill="#1f2933"/><circle cx="394.4" cy="366.6" r="2.8" fill="#ffffff"/><circle cx="405.6" cy="366.6" r="2.8" fill="#ffffff"/><text x="400" y="450.6" font-size="16" fill="#1f2933" text-anchor="middle">西西</text></g>
 
 </svg>

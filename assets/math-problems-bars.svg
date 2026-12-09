@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" width="800" height="450" font-family="PingFang TC, Microsoft JhengHei, Noto Sans TC, Helvetica, Arial, sans-serif">
+<title>熱門數學難題解決數：過去單年最多 4 個，2026 年約半年 32 個</title>
+<rect width="800" height="450" fill="#f7f7f4"/>
+
+<text x="40" y="60" font-size="28" font-weight="700" fill="#1f2933">最熱門的 100 個數學難題，解掉幾個？</text>
+<text x="40" y="150" font-size="22" fill="#1f2933">過去單年最多</text>
+<text x="40" y="178" font-size="18" fill="#616e7c">1984、2008 年</text>
+<rect x="200" y="132" width="67.5" height="40" rx="4" fill="#cbd2d9"/>
+<text x="279.5" y="161" font-size="26" font-weight="700" fill="#1f2933">4</text>
+<text x="40" y="270" font-size="22" fill="#1f2933">2026 年</text>
+<text x="40" y="298" font-size="18" fill="#616e7c">約半年</text>
+<rect x="200" y="252" width="540.0" height="40" rx="4" fill="#2563eb"/>
+<text x="684.0" y="281" font-size="26" font-weight="700" fill="#ffffff">32</text>
+<text x="40" y="400" font-size="20" fill="#616e7c">2026 年的數字含尚待驗證的宣稱</text>
+
+</svg>
