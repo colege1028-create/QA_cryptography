@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>主持人排名</title>
+<link rel="stylesheet" href="https://colege1028-create.github.io/data-security-game/style.css">
+<style>
+  main { max-width: 960px; }
+  textarea { height: 140px; }
+  table { width: 100%; border-collapse: collapse; font-size: 15px; }
+  th, td { padding: 8px 6px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+  th { font-size: 13px; color: var(--muted); font-weight: 600; }
+  td.num, th.num { text-align: right; }
+  tr.top1 td { background: #fef9c3; } tr.top2 td { background: #f1f5f9; } tr.top3 td { background: #fff7ed; }
+  .rank { font-size: 20px; font-weight: 700; }
+  .names { font-size: 12px; color: var(--muted); }
+</style>
+</head>
+<body>
+<header>
+  <h1>主持人排名</h1>
+  <div class="stats"><div><b id="count">0</b>隊</div></div>
+</header>
+<main>
+  <section class="card">
+    <h2>貼上結算代碼</h2>
+    <label class="hint"><input type="checkbox" id="useCutoff" checked> 只算「<span id="cutoffMark"></span>」之前</label>
+    <textarea id="input" placeholder="直接貼上整段 LINE 群組紀錄"></textarea>
+    <div class="row">
+      <button id="addBtn">加入排名</button>
+      <button id="clearBtn" class="ghost">清空排名</button>
+    </div>
+    <div id="msg" class="msg"></div>
+  </section>
+
+  <section class="card">
+    <h2>綜合最佳：破解題數 + 剩餘次數 / 100</h2>
+    <div style="overflow-x:auto"><table id="table"></table></div>
+  </section>
+
+  <section class="card">
+    <h2>最佳分析師：答對題數最多</h2>
+    <div style="overflow-x:auto"><table id="aTable"></table></div>
+  </section>
+
+  <section class="card">
+    <h2>最佳工程師：工具抵禦次數</h2>
+    <div style="overflow-x:auto"><table id="cTable"></table></div>
+  </section>
+</main>
+
+<script src="codec.js"></script>
+<script src="https://colege1028-create.github.io/data-security-game/common.js"></script>
+<script>
+const STORE_KEY = "dsg-host-rank-v1";   // 和公開排名頁分開存
+let results = (() => { try { return JSON.parse(localStorage.getItem(STORE_KEY)) || {}; } catch (e) { return {}; } })();
+const save = () => localStorage.setItem(STORE_KEY, JSON.stringify(results));
+const fmtTime = s => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+
+const CUTOFF_MARK = "截止線";   // 主持人在群組貼出含這三個字的訊息，之後的結算碼一律不算
+const CHAT_HEAD = /^(\d{1,2}:\d{2})\s+(\S+)/;   // LINE 行首「20:09 名字-系級」，用來標示提交者
+
+// 主持人專用：結算碼的格式（r.rev）透露誰用了產生器，被標記的人代號前後顛倒顯示（B1 → 1B）
+//   0 正常；1 結算碼本身是產生器做的 → 破譯師（此時分析師、工程師的資料也是假的，無法判斷）
+//   2 收過產生器做的送分碼 → 分析師；3 收過產生器做的工具碼 → 工程師；4 兩者都有
+const FLAGS = { 0: "", 1: "B", 2: "A", 3: "C", 4: "AC" };
+const flip = c => (c && c.length === 2 ? c[1] + c[0] : c);
+function teamLabel(codes, fmt) {
+  const f = FLAGS[fmt] || "";
+  if (!f) return Team.label(codes);
+  return ["A", "B", "C"].map((role, i) => (f.includes(role) ? flip(codes[i]) : codes[i]) || "?").join(" ");
+}
+const flagged = (r, role) => (FLAGS[r.rev] || "").includes(role);
+
+// 從整段文字抓出有效的結算碼，其他內容一律略過
+function parseChat(text, useCutoff) {
+  const cut = text.indexOf(CUTOFF_MARK);
+  const body = useCutoff && cut >= 0 ? text.slice(0, cut) : text;
+  const found = [];
+  let time = "", sender = "";
+  for (const line of body.split(/\r?\n/)) {
+    const h = line.match(CHAT_HEAD);
+    if (h) { time = h[1]; sender = h[2]; }
+    for (const r of Codec.extractAll(line, r => r.kind === "result")) {
+      const codes = [r.aCode ? Team.name(r.aCode - 1) : "", Team.name(r.team), r.cCode ? Team.name(r.cCode - 1) : ""];
+      found.push({ ...r, key: Team.name(r.team), label: teamLabel(codes, r.rev), time, sender });
+    }
+  }
+  return found;
+}
+
+function add() {
+  const found = parseChat($("input").value, $("useCutoff").checked);
+  if (!found.length) return setMsg($("msg"), "沒有找到有效的結算碼", "bad");
+  let added = 0, updated = 0;
+  found.forEach(r => {
+    const old = results[r.key];
+    if (!old) added++;
+    else if (r.totalSec >= old.totalSec) updated++;
+    else return;
+    results[r.key] = r;
+  });
+  save(); render();
+  $("input").value = "";
+  setMsg($("msg"), `找到 ${found.length} 個結算碼：新增 ${added} 隊、更新 ${updated} 隊`, "ok");
+}
+
+// 同分同名次；rows 已依分數排好
+function ranked(rows, val) {
+  let rank = 0;
+  return rows.map((r, i) => { if (i === 0 || val(rows[i - 1]) !== val(r)) rank = i + 1; return { r, rank }; });
+}
+const topCls = rank => (rank <= 3 ? "top" + rank : "");
+const who = r => (r.sender ? `<div class="names">${esc(r.time)} ${esc(r.sender)}</div>` : "");
+const empty = n => `<tr><td colspan="${n}" class="hint">還沒有資料</td></tr>`;
+// 每個人只留最好的一筆（同一人出現在多隊時）
+function bestPer(list, codeOf, val) {
+  const m = {};
+  list.forEach(r => { const c = codeOf(r); if (c && (!m[c] || val(r) > val(m[c]))) m[c] = r; });
+  return Object.entries(m).map(([code, r]) => ({ ...r, person: code })).sort((a, b) => val(b) - val(a));
+}
+
+// 1. 綜合最佳：破解題數 + 剩餘次數 / 100
+const overall = r => r.solved + r.energy / 100;
+// 2. 最佳分析師：答對題數
+const aName = r => (r.aCode ? Team.name(r.aCode - 1) : "");
+// 3. 最佳工程師：靠工具抵禦陷阱的次數
+const cName = r => (r.cCode ? Team.name(r.cCode - 1) : "");
+
+function render() {
+  const list = Object.values(results).map(r => ({ ...r, toolDefenses: r.toolDefenses || 0 }));
+  $("count").textContent = list.length;
+
+  const all = list.slice().sort((a, b) => overall(b) - overall(a));
+  $("table").innerHTML = `<tr><th>名次</th><th>隊伍（A B C）</th><th class="num">綜合分</th><th class="num">破解</th><th class="num">剩餘次數</th>
+    <th class="num">最後破解</th><th class="num">結算時間</th><th class="num">分析師答對</th><th class="num">工具</th><th class="num">陷阱</th><th class="num">付費解除</th><th class="num">工具抵禦</th></tr>` +
+    (ranked(all, overall).map(({ r, rank }) => `<tr class="${topCls(rank)}">
+      <td class="rank">${rank}</td><td><b>${esc(r.label || r.key)}</b>${who(r)}</td>
+      <td class="num"><b>${overall(r).toFixed(2)}</b></td><td class="num">${r.solved}</td><td class="num">${r.energy}</td>
+      <td class="num">${fmtTime(r.lastSolveSec)}</td><td class="num">${fmtTime(r.totalSec)}</td><td class="num">${r.aCorrect}</td>
+      <td class="num">${r.toolsUsed}</td><td class="num">${r.trapsHit}</td><td class="num">${r.fixesPaid}</td><td class="num">${r.toolDefenses}</td></tr>`).join("") || empty(12));
+
+  const aList = bestPer(list, aName, r => r.aCorrect);
+  $("aTable").innerHTML = `<tr><th>名次</th><th>${ROLES.A.short}</th><th>隊伍（A B C）</th><th class="num">答對題數</th></tr>` +
+    (ranked(aList, r => r.aCorrect).map(({ r, rank }) => `<tr class="${topCls(rank)}">
+      <td class="rank">${rank}</td><td><b>${esc(flagged(r, "A") ? flip(r.person) : r.person)}</b></td><td>${esc(r.label || r.key)}</td><td class="num"><b>${r.aCorrect}</b></td></tr>`).join("") || empty(4));
+
+  const cList = bestPer(list, cName, r => r.toolDefenses);
+  $("cTable").innerHTML = `<tr><th>名次</th><th>${ROLES.C.short}</th><th>隊伍（A B C）</th><th class="num">工具抵禦次數</th></tr>` +
+    (ranked(cList, r => r.toolDefenses).map(({ r, rank }) => `<tr class="${topCls(rank)}">
+      <td class="rank">${rank}</td><td><b>${esc(flagged(r, "C") ? flip(r.person) : r.person)}</b></td><td>${esc(r.label || r.key)}</td><td class="num"><b>${r.toolDefenses}</b></td></tr>`).join("") || empty(4));
+}
+
+$("addBtn").onclick = add;
+$("clearBtn").onclick = () => { if (confirm("清空所有排名資料？")) { results = {}; save(); render(); setMsg($("msg"), "已清空", "ok"); } };
+$("cutoffMark").textContent = CUTOFF_MARK;
+render();
+</script>
+</body>
+</html>
